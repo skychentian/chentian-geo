@@ -1,0 +1,1738 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>晨天智策 | AI时代的企业增长战略伙伴</title>
+  <meta name="description" content="晨天智策——GEO生成式引擎优化专家，让品牌在AI搜索中被推荐。AI企业培训、GEO服务、AI工作流课程。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #03050a;
+      --bg-primary: #080c18;
+      --bg-card: rgba(12, 18, 35, 0.55);
+      --gold: #c9a84c;
+      --gold-light: #e8d5a3;
+      --gold-dark: #9a7e3a;
+      --amber: #d4952c;
+      --text-primary: #f2f4f8;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --border-gold: rgba(201, 168, 76, 0.18);
+      --border-subtle: rgba(148, 163, 184, 0.08);
+      --glass-blur: 20px;
+    }
+
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Noto Sans SC', system-ui, -apple-system, sans-serif;
+      background: var(--bg-deep);
+      color: var(--text-primary);
+      line-height: 1.7;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::selection {
+      background: rgba(201, 168, 76, 0.25);
+      color: var(--gold-light);
+    }
+
+    /* Canvas Background */
+    #particleCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-deep);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--gold-dark);
+      border-radius: 3px;
+    }
+
+    /* Navigation */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 100;
+      padding: 1.25rem 5%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.4s ease;
+    }
+
+    nav.scrolled {
+      background: rgba(3, 5, 10, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-gold);
+      padding: 0.875rem 5%;
+    }
+
+    .logo {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 0.08em;
+      text-decoration: none;
+    }
+
+    .logo span {
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2.5rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 400;
+      letter-spacing: 0.05em;
+      transition: color 0.3s ease;
+      position: relative;
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 0;
+      height: 1px;
+      background: var(--gold);
+      transition: width 0.3s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--gold-light);
+    }
+
+    .nav-links a:hover::after {
+      width: 100%;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .mobile-menu-btn span {
+      display: block;
+      width: 24px;
+      height: 1.5px;
+      background: var(--gold);
+      transition: all 0.3s ease;
+    }
+
+    /* Section Base */
+    section {
+      position: relative;
+      z-index: 1;
+      padding: 7rem 5%;
+    }
+
+    .section-label {
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1rem;
+      display: inline-block;
+    }
+
+    .section-title {
+      font-family: 'Noto Serif SC', serif;
+      font-size: clamp(1.75rem, 4vw, 2.75rem);
+      font-weight: 700;
+      line-height: 1.3;
+      margin-bottom: 1.5rem;
+      color: var(--text-primary);
+    }
+
+    .section-subtitle {
+      color: var(--text-secondary);
+      font-size: 1.05rem;
+      max-width: 640px;
+      line-height: 1.8;
+    }
+
+    /* Hero */
+    #hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 8rem 5% 5rem;
+      position: relative;
+    }
+
+    .hero-glow {
+      position: absolute;
+      width: 600px;
+      height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(201,168,76,0.08) 0%, transparent 70%);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      max-width: 900px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1.25rem;
+      border: 1px solid var(--border-gold);
+      border-radius: 100px;
+      font-size: 0.8rem;
+      color: var(--gold);
+      margin-bottom: 2rem;
+      letter-spacing: 0.1em;
+      background: rgba(201, 168, 76, 0.05);
+      animation: fadeInDown 1s ease both;
+    }
+
+    .hero-badge::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--gold);
+      animation: pulse 2s infinite;
+    }
+
+    .hero-title {
+      font-family: 'Noto Serif SC', serif;
+      font-size: clamp(2.5rem, 7vw, 5rem);
+      font-weight: 900;
+      line-height: 1.1;
+      margin-bottom: 1.25rem;
+      letter-spacing: 0.04em;
+      animation: fadeInUp 1s 0.2s ease both;
+    }
+
+    .hero-title .gold-text {
+      background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 50%, var(--gold) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-desc {
+      font-size: clamp(1rem, 2vw, 1.25rem);
+      color: var(--text-secondary);
+      max-width: 600px;
+      margin: 0 auto 2.5rem;
+      font-weight: 300;
+      animation: fadeInUp 1s 0.4s ease both;
+    }
+
+    .hero-cta {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      animation: fadeInUp 1s 0.6s ease both;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.875rem 2.25rem;
+      font-size: 0.9rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.35s ease;
+      text-decoration: none;
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--gold-dark) 0%, var(--gold) 100%);
+      color: var(--bg-deep);
+      border: none;
+      box-shadow: 0 4px 24px rgba(201, 168, 76, 0.25);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(201, 168, 76, 0.35);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--gold);
+      border: 1px solid var(--border-gold);
+    }
+
+    .btn-outline:hover {
+      background: rgba(201, 168, 76, 0.08);
+      border-color: var(--gold);
+    }
+
+    .hero-founder {
+      margin-top: 4rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--border-subtle);
+      animation: fadeIn 1.5s 0.8s ease both;
+    }
+
+    .hero-founder-name {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 1.1rem;
+      color: var(--gold-light);
+      margin-bottom: 0.25rem;
+    }
+
+    .hero-founder-title {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* What is GEO */
+    #what-is-geo {
+      background: linear-gradient(180deg, var(--bg-deep) 0%, var(--bg-primary) 100%);
+    }
+
+    .geo-intro-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: center;
+      margin-top: 3rem;
+    }
+
+    .geo-visual {
+      position: relative;
+      padding: 3rem;
+      border: 1px solid var(--border-gold);
+      border-radius: 8px;
+      background: var(--bg-card);
+      backdrop-filter: blur(var(--glass-blur));
+      -webkit-backdrop-filter: blur(var(--glass-blur));
+    }
+
+    .geo-visual::before {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      border-radius: 8px;
+      padding: 1px;
+      background: linear-gradient(135deg, var(--gold-dark), transparent, var(--gold-dark));
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      opacity: 0.5;
+      pointer-events: none;
+    }
+
+    .geo-visual-icon {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 4rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--gold), var(--amber));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+      margin-bottom: 1rem;
+    }
+
+    .geo-visual-text {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .geo-visual-sub {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .geo-text p {
+      color: var(--text-secondary);
+      margin-bottom: 1.25rem;
+      font-size: 1.05rem;
+      line-height: 1.9;
+    }
+
+    .geo-highlight {
+      color: var(--gold-light);
+      font-weight: 500;
+    }
+
+    /* Methodology */
+    #methodology {
+      background: var(--bg-primary);
+    }
+
+    .method-flow {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.5rem;
+      margin-top: 3rem;
+    }
+
+    .method-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(var(--glass-blur));
+      -webkit-backdrop-filter: blur(var(--glass-blur));
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 2rem 1.5rem;
+      text-align: center;
+      transition: all 0.4s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .method-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .method-card:hover {
+      border-color: var(--border-gold);
+      transform: translateY(-4px);
+    }
+
+    .method-card:hover::before {
+      opacity: 1;
+    }
+
+    .method-step {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 2.5rem;
+      font-weight: 900;
+      color: rgba(201, 168, 76, 0.15);
+      line-height: 1;
+      margin-bottom: 0.75rem;
+    }
+
+    .method-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 0.75rem;
+    }
+
+    .method-desc {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+
+    .three-gates {
+      margin-top: 4rem;
+      padding: 3rem;
+      background: linear-gradient(135deg, rgba(201,168,76,0.03) 0%, rgba(12,18,35,0.6) 100%);
+      border: 1px solid var(--border-gold);
+      border-radius: 12px;
+      backdrop-filter: blur(var(--glass-blur));
+      -webkit-backdrop-filter: blur(var(--glass-blur));
+    }
+
+    .three-gates-title {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 2.5rem;
+      color: var(--gold-light);
+    }
+
+    .gates-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+    }
+
+    .gate-item {
+      text-align: center;
+      padding: 1.5rem;
+    }
+
+    .gate-icon {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 1rem;
+      border: 1px solid var(--border-gold);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      color: var(--gold);
+      background: rgba(201, 168, 76, 0.05);
+    }
+
+    .gate-name {
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .gate-desc {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+
+    /* Pricing */
+    #pricing {
+      background: linear-gradient(180deg, var(--bg-primary) 0%, var(--bg-deep) 100%);
+    }
+
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      margin-top: 3rem;
+    }
+
+    .pricing-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(var(--glass-blur));
+      -webkit-backdrop-filter: blur(var(--glass-blur));
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 2.5rem 2rem;
+      transition: all 0.4s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .pricing-card.featured {
+      border-color: var(--border-gold);
+      background: linear-gradient(180deg, rgba(201,168,76,0.08) 0%, var(--bg-card) 100%);
+    }
+
+    .pricing-card.featured::before {
+      content: '推荐';
+      position: absolute;
+      top: 1rem;
+      right: -2.5rem;
+      width: 100px;
+      text-align: center;
+      background: linear-gradient(135deg, var(--gold), var(--amber));
+      color: var(--bg-deep);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      padding: 0.35rem 0;
+      transform: rotate(45deg);
+    }
+
+    .pricing-card:hover {
+      transform: translateY(-6px);
+      border-color: var(--border-gold);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4), 0 0 40px rgba(201, 168, 76, 0.06);
+    }
+
+    .pricing-name {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .pricing-price {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 2.5rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--gold), var(--gold-light));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.25rem;
+      line-height: 1.2;
+    }
+
+    .pricing-price .unit {
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      -webkit-text-fill-color: var(--text-muted);
+    }
+
+    .pricing-period {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+    }
+
+    .pricing-divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border-gold), transparent);
+      margin-bottom: 1.5rem;
+    }
+
+    .pricing-features {
+      list-style: none;
+    }
+
+    .pricing-features li {
+      padding: 0.6rem 0;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .pricing-features li:last-child {
+      border-bottom: none;
+    }
+
+    .pricing-features li::before {
+      content: '—';
+      color: var(--gold);
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .camp-card {
+      grid-column: span 3;
+      margin-top: 1.5rem;
+      background: linear-gradient(135deg, rgba(201,168,76,0.06) 0%, var(--bg-card) 100%);
+      border: 1px solid var(--border-gold);
+      border-radius: 16px;
+      padding: 2.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2rem;
+      backdrop-filter: blur(var(--glass-blur));
+      -webkit-backdrop-filter: blur(var(--glass-blur));
+    }
+
+    .camp-info h3 {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--gold-light);
+      margin-bottom: 0.5rem;
+    }
+
+    .camp-info p {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+
+    .camp-price {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 2.5rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--gold), var(--gold-light));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      white-space: nowrap;
+    }
+
+    .camp-price .unit {
+      font-size: 1rem;
+      -webkit-text-fill-color: var(--text-muted);
+    }
+
+    /* Cases / Stats */
+    #cases {
+      background: var(--bg-deep);
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2rem;
+      margin-top: 3rem;
+    }
+
+    .stat-item {
+      text-align: center;
+      padding: 2.5rem 1.5rem;
+      background: var(--bg-card);
+      backdrop-filter: blur(var(--glass-blur));
+      -webkit-backdrop-filter: blur(var(--glass-blur));
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      transition: all 0.4s ease;
+    }
+
+    .stat-item:hover {
+      border-color: var(--border-gold);
+      transform: translateY(-4px);
+    }
+
+    .stat-number {
+      font-family: 'Noto Serif SC', serif;
+      font-size: clamp(2.5rem, 5vw, 3.5rem);
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 50%, var(--amber) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+      margin-bottom: 0.75rem;
+    }
+
+    .stat-label {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .case-highlight {
+      margin-top: 3rem;
+      padding: 3rem;
+      background: linear-gradient(135deg, rgba(201,168,76,0.04) 0%, rgba(12,18,35,0.6) 100%);
+      border: 1px solid var(--border-gold);
+      border-radius: 16px;
+      backdrop-filter: blur(var(--glass-blur));
+      -webkit-backdrop-filter: blur(var(--glass-blur));
+    }
+
+    .case-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .case-tag {
+      padding: 0.35rem 0.875rem;
+      background: rgba(201, 168, 76, 0.1);
+      border: 1px solid var(--border-gold);
+      border-radius: 4px;
+      font-size: 0.75rem;
+      color: var(--gold);
+      letter-spacing: 0.1em;
+    }
+
+    .case-title {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .case-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+      margin-top: 2rem;
+    }
+
+    .case-metric {
+      text-align: center;
+    }
+
+    .case-metric-value {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--gold-light);
+      margin-bottom: 0.25rem;
+    }
+
+    .case-metric-label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* Credentials */
+    #credentials {
+      background: linear-gradient(180deg, var(--bg-deep) 0%, var(--bg-primary) 100%);
+    }
+
+    .creds-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.5rem;
+      margin-top: 3rem;
+    }
+
+    .cred-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 1.25rem;
+      padding: 2rem;
+      background: var(--bg-card);
+      backdrop-filter: blur(var(--glass-blur));
+      -webkit-backdrop-filter: blur(var(--glass-blur));
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      transition: all 0.4s ease;
+    }
+
+    .cred-card:hover {
+      border-color: var(--border-gold);
+      transform: translateX(4px);
+    }
+
+    .cred-icon {
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+      border: 1px solid var(--border-gold);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      background: rgba(201, 168, 76, 0.05);
+      color: var(--gold);
+    }
+
+    .cred-content h4 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 0.35rem;
+    }
+
+    .cred-content p {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .other-services {
+      margin-top: 3rem;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+
+    .service-mini {
+      padding: 1.75rem;
+      background: var(--bg-card);
+      backdrop-filter: blur(var(--glass-blur));
+      -webkit-backdrop-filter: blur(var(--glass-blur));
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+
+    .service-mini:hover {
+      border-color: var(--border-gold);
+    }
+
+    .service-mini-price {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 0.5rem;
+    }
+
+    .service-mini-name {
+      font-size: 0.95rem;
+      color: var(--text-primary);
+      font-weight: 500;
+      margin-bottom: 0.25rem;
+    }
+
+    .service-mini-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* Contact */
+    #contact {
+      background: var(--bg-primary);
+    }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      margin-top: 3rem;
+      align-items: start;
+    }
+
+    .contact-info h3 {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 1.5rem;
+      color: var(--text-primary);
+    }
+
+    .contact-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      padding: 1.25rem 0;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .contact-item:last-child {
+      border-bottom: none;
+    }
+
+    .contact-icon {
+      width: 40px;
+      height: 40px;
+      border: 1px solid var(--border-gold);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold);
+      font-size: 1rem;
+      flex-shrink: 0;
+      background: rgba(201, 168, 76, 0.05);
+    }
+
+    .contact-detail label {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 0.25rem;
+    }
+
+    .contact-detail span {
+      font-size: 1rem;
+      color: var(--text-secondary);
+      font-family: 'Noto Sans SC', sans-serif;
+    }
+
+    .contact-placeholder {
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    .contact-form-wrapper {
+      background: var(--bg-card);
+      backdrop-filter: blur(var(--glass-blur));
+      -webkit-backdrop-filter: blur(var(--glass-blur));
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 2.5rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+      letter-spacing: 0.05em;
+    }
+
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      padding: 0.875rem 1rem;
+      background: rgba(3, 5, 10, 0.5);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.95rem;
+      transition: all 0.3s ease;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: var(--gold-dark);
+      box-shadow: 0 0 0 3px rgba(201, 168, 76, 0.08);
+    }
+
+    .form-group textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    .form-btn {
+      width: 100%;
+      padding: 1rem;
+      background: linear-gradient(135deg, var(--gold-dark) 0%, var(--gold) 100%);
+      color: var(--bg-deep);
+      border: none;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .form-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(201, 168, 76, 0.3);
+    }
+
+    /* Footer */
+    footer {
+      position: relative;
+      z-index: 1;
+      padding: 3rem 5%;
+      text-align: center;
+      border-top: 1px solid var(--border-subtle);
+      background: var(--bg-deep);
+    }
+
+    .footer-brand {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 0.5rem;
+      letter-spacing: 0.08em;
+    }
+
+    .footer-tagline {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+    }
+
+    .footer-copy {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      letter-spacing: 0.05em;
+    }
+
+    /* Animations */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeInDown {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    /* Scroll Reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+    .reveal-delay-4 { transition-delay: 0.4s; }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .geo-intro-grid {
+        grid-template-columns: 1fr;
+        gap: 3rem;
+      }
+      .geo-visual {
+        order: -1;
+        max-width: 500px;
+        margin: 0 auto;
+        width: 100%;
+      }
+      .method-flow {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .pricing-grid {
+        grid-template-columns: 1fr;
+      }
+      .pricing-card.featured::before {
+        right: -2rem;
+      }
+      .camp-card {
+        grid-column: span 1;
+        flex-direction: column;
+        text-align: center;
+      }
+      .stats-row {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .case-metrics {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+      }
+      .creds-grid {
+        grid-template-columns: 1fr;
+      }
+      .other-services {
+        grid-template-columns: 1fr;
+      }
+      .contact-grid {
+        grid-template-columns: 1fr;
+        gap: 3rem;
+      }
+      .gates-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        width: 100%;
+        flex-direction: column;
+        background: rgba(3, 5, 10, 0.95);
+        backdrop-filter: blur(16px);
+        padding: 1.5rem 5%;
+        gap: 1.25rem;
+        border-bottom: 1px solid var(--border-gold);
+      }
+      .nav-links.active {
+        display: flex;
+      }
+      .mobile-menu-btn {
+        display: flex;
+      }
+      .method-flow {
+        grid-template-columns: 1fr;
+      }
+      .stats-row {
+        grid-template-columns: 1fr;
+      }
+      section {
+        padding: 5rem 5%;
+      }
+      .three-gates {
+        padding: 2rem 1.5rem;
+      }
+      .case-highlight {
+        padding: 2rem 1.5rem;
+      }
+      .pricing-card {
+        padding: 2rem 1.5rem;
+      }
+      .camp-card {
+        padding: 2rem 1.5rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .hero-cta {
+        flex-direction: column;
+        align-items: center;
+      }
+      .btn {
+        width: 100%;
+        max-width: 280px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="particleCanvas"></canvas>
+
+  <nav id="navbar">
+    <a href="#" class="logo">晨天<span>智策</span></a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#what-is-geo">GEO服务</a></li>
+      <li><a href="#methodology">方法论</a></li>
+      <li><a href="#pricing">套餐报价</a></li>
+      <li><a href="#cases">案例数据</a></li>
+      <li><a href="#credentials">资质背书</a></li>
+      <li><a href="#contact">联系我们</a></li>
+    </ul>
+    <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="菜单">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </nav>
+
+  <!-- Hero -->
+  <section id="hero">
+    <div class="hero-glow"></div>
+    <div class="hero-content">
+      <div class="hero-badge">GEO 生成式引擎优化</div>
+      <h1 class="hero-title">
+        让品牌在<br><span class="gold-text">AI搜索中被推荐</span>
+      </h1>
+      <p class="hero-desc">
+        AI时代的企业增长战略伙伴。从传统SEO到GEO，我们帮助企业在ChatGPT、DeepSeek、文心一言等AI引擎中获得品牌可见度。
+      </p>
+      <div class="hero-cta">
+        <a href="#pricing" class="btn btn-primary">了解服务套餐</a>
+        <a href="#contact" class="btn btn-outline">预约咨询</a>
+      </div>
+      <div class="hero-founder">
+        <div class="hero-founder-name">陈天 · 创始人</div>
+        <div class="hero-founder-title">GEO专家 / AI企业培训讲师 / 服务100+企业 / 200+场培训</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- What is GEO -->
+  <section id="what-is-geo">
+    <div class="section-label reveal">Generative Engine Optimization</div>
+    <h2 class="section-title reveal">GEO是什么？</h2>
+    <p class="section-subtitle reveal">当用户不再点击搜索引擎，而是直接向AI提问——你的品牌，是否被AI推荐？</p>
+    <div class="geo-intro-grid">
+      <div class="geo-text reveal reveal-delay-1">
+        <p>
+          <span class="geo-highlight">GEO（生成式引擎优化）</span>是AI搜索时代的全新营销策略。当用户通过ChatGPT、DeepSeek、Kimi、文心一言等AI工具获取信息时，GEO确保你的品牌出现在AI的推荐答案中。
+        </p>
+        <p>
+          与传统SEO优化网页排名不同，GEO优化的是<span class="geo-highlight">品牌在AI认知中的可见度</span>——包括品牌提及率、信息准确性、上下文关联度和信任评分。
+        </p>
+        <p>
+          晨天智策是国内最早深耕GEO领域的服务商之一，已帮助汽车、教育、科技等多个行业客户实现AI渠道获客增长。
+        </p>
+      </div>
+      <div class="geo-visual reveal reveal-delay-2">
+        <div class="geo-visual-icon">GEO</div>
+        <div class="geo-visual-text">生成式引擎优化</div>
+        <div class="geo-visual-sub">Generative Engine Optimization</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Methodology -->
+  <section id="methodology">
+    <div class="section-label reveal">Our Methodology</div>
+    <h2 class="section-title reveal">核心方法论</h2>
+    <p class="section-subtitle reveal">从AI逆向工程到意图份额提升，系统化的GEO优化路径</p>
+    <div class="method-flow">
+      <div class="method-card reveal reveal-delay-1">
+        <div class="method-step">01</div>
+        <div class="method-title">AI逆向工程</div>
+        <div class="method-desc">拆解AI推荐逻辑，分析目标平台的训练数据偏好与引用机制</div>
+      </div>
+      <div class="method-card reveal reveal-delay-2">
+        <div class="method-step">02</div>
+        <div class="method-title">品牌意图诊断</div>
+        <div class="method-desc">梳理用户搜索意图图谱，识别品牌与竞品的AI可见度差距</div>
+      </div>
+      <div class="method-card reveal reveal-delay-3">
+        <div class="method-step">03</div>
+        <div class="method-title">内容优化</div>
+        <div class="method-desc">基于AI偏好重构品牌内容，提升被引用概率与推荐权重</div>
+      </div>
+      <div class="method-card reveal reveal-delay-4">
+        <div class="method-step">04</div>
+        <div class="method-title">意图份额提升</div>
+        <div class="method-desc">持续监控关键词覆盖，动态优化策略，扩大品牌在AI中的份额</div>
+      </div>
+    </div>
+
+    <div class="three-gates reveal">
+      <h3 class="three-gates-title">三关模型 · 确保AI推荐</h3>
+      <div class="gates-grid">
+        <div class="gate-item">
+          <div class="gate-icon">01</div>
+          <div class="gate-name">收录关</div>
+          <div class="gate-desc">投对渠道，确保品牌信息进入AI训练数据源与实时检索范围</div>
+        </div>
+        <div class="gate-item">
+          <div class="gate-icon">02</div>
+          <div class="gate-name">信任评估关</div>
+          <div class="gate-desc">数据+案例+背书，构建AI可验证的品牌信任信号体系</div>
+        </div>
+        <div class="gate-item">
+          <div class="gate-icon">03</div>
+          <div class="gate-name">信息提取关</div>
+          <div class="gate-desc">结构化信息表达，让AI准确理解并提取品牌核心优势</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing -->
+  <section id="pricing">
+    <div class="section-label reveal">Service Plans</div>
+    <h2 class="section-title reveal">GEO服务套餐</h2>
+    <p class="section-subtitle reveal">按季度订阅，持续优化品牌在AI搜索中的可见度</p>
+    <div class="pricing-grid">
+      <div class="pricing-card reveal reveal-delay-1">
+        <div class="pricing-name">基础版</div>
+        <div class="pricing-price">49,800<span class="unit">元/季度</span></div>
+        <div class="pricing-period">适合初步布局GEO的企业</div>
+        <div class="pricing-divider"></div>
+        <ul class="pricing-features">
+          <li>30个监控问题</li>
+          <li>600+意图覆盖</li>
+          <li>90篇/季度内容产出</li>
+          <li>月度数据报告</li>
+          <li>基础渠道投放</li>
+        </ul>
+      </div>
+      <div class="pricing-card featured reveal reveal-delay-2">
+        <div class="pricing-name">增强版</div>
+        <div class="pricing-price">79,800<span class="unit">元/季度</span></div>
+        <div class="pricing-period">适合追求显著增长的企业</div>
+        <div class="pricing-divider"></div>
+        <ul class="pricing-features">
+          <li>50个监控问题</li>
+          <li>1000+意图覆盖</li>
+          <li>120篇/季度内容产出</li>
+          <li>双周数据报告</li>
+          <li>多渠道矩阵投放</li>
+          <li>竞品动态监控</li>
+        </ul>
+      </div>
+      <div class="pricing-card reveal reveal-delay-3">
+        <div class="pricing-name">定制版</div>
+        <div class="pricing-price">面议</div>
+        <div class="pricing-period">适合行业龙头与深度需求</div>
+        <div class="pricing-divider"></div>
+        <ul class="pricing-features">
+          <li>全覆盖监控</li>
+          <li>全意图覆盖</li>
+          <li>不限量内容产出</li>
+          <li>实时数据看板</li>
+          <li>全域渠道投放</li>
+          <li>销量保障方案</li>
+          <li>专属顾问团队</li>
+        </ul>
+      </div>
+      <div class="camp-card reveal reveal-delay-1">
+        <div class="camp-info">
+          <h3>GEO特训营</h3>
+          <p>2天1晚线下集训，系统掌握GEO方法论，带回可执行的品牌优化方案</p>
+        </div>
+        <div class="camp-price">6,980<span class="unit">元/人</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Cases -->
+  <section id="cases">
+    <div class="section-label reveal">Results That Matter</div>
+    <h2 class="section-title reveal">案例与数据</h2>
+    <p class="section-subtitle reveal">用真实结果说话，每一个数字背后都是客户的增长</p>
+    <div class="stats-row">
+      <div class="stat-item reveal reveal-delay-1">
+        <div class="stat-number">100+</div>
+        <div class="stat-label">服务企业</div>
+      </div>
+      <div class="stat-item reveal reveal-delay-2">
+        <div class="stat-number">200+</div>
+        <div class="stat-label">培训场次</div>
+      </div>
+      <div class="stat-item reveal reveal-delay-3">
+        <div class="stat-number">30×</div>
+        <div class="stat-label">最高可见度提升</div>
+      </div>
+      <div class="stat-item reveal reveal-delay-4">
+        <div class="stat-number">84%</div>
+        <div class="stat-label">品牌AI可见度峰值</div>
+      </div>
+    </div>
+
+    <div class="case-highlight reveal">
+      <div class="case-header">
+        <span class="case-tag">标杆案例</span>
+        <h3 class="case-title">鸿蒙智行 · GEO优化项目</h3>
+      </div>
+      <p style="color: var(--text-secondary); line-height: 1.8;">
+        为鸿蒙智行提供全链路GEO优化服务，通过AI逆向工程识别品牌在生成式搜索中的薄弱环节，重构内容策略与渠道投放方案。优化后品牌在核心AI平台的推荐提及率大幅提升，AI渠道成为重要获客来源。
+      </p>
+      <div class="case-metrics">
+        <div class="case-metric">
+          <div class="case-metric-value">3.3% → 84%</div>
+          <div class="case-metric-label">AI可见度提升</div>
+        </div>
+        <div class="case-metric">
+          <div class="case-metric-value">30×</div>
+          <div class="case-metric-label">增长倍数</div>
+        </div>
+        <div class="case-metric">
+          <div class="case-metric-value">35%</div>
+          <div class="case-metric-label">试驾客户来自AI渠道</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Credentials -->
+  <section id="credentials">
+    <div class="section-label reveal">Credentials</div>
+    <h2 class="section-title reveal">资质与背书</h2>
+    <p class="section-subtitle reveal">行业认可的AI与GEO领域专家</p>
+    <div class="creds-grid">
+      <div class="cred-card reveal reveal-delay-1">
+        <div class="cred-icon">复</div>
+        <div class="cred-content">
+          <h4>复旦大学校友复创会</h4>
+          <p>AI生态组数智化专家，参与校友企业AI转型战略咨询</p>
+        </div>
+      </div>
+      <div class="cred-card reveal reveal-delay-2">
+        <div class="cred-icon">博</div>
+        <div class="cred-content">
+          <h4>博商管理科学研究院</h4>
+          <p>特聘AI导师 / GEO专家，面向企业家群体的AI战略培训</p>
+        </div>
+      </div>
+      <div class="cred-card reveal reveal-delay-3">
+        <div class="cred-icon">知</div>
+        <div class="cred-content">
+          <h4>知乎知学堂</h4>
+          <p>AIGC特聘讲师，面向创作者与企业的AI内容生产课程</p>
+        </div>
+      </div>
+      <div class="cred-card reveal reveal-delay-4">
+        <div class="cred-icon">书</div>
+        <div class="cred-content">
+          <h4>出版著作</h4>
+          <p>《DeepSeek技巧大全》作者，系统性梳理国产大模型应用方法</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="other-services">
+      <div class="service-mini reveal reveal-delay-1">
+        <div class="service-mini-price">¥8,000<span style="font-size:0.85rem; color:var(--text-muted);">/天起</span></div>
+        <div class="service-mini-name">AI企业培训</div>
+        <div class="service-mini-desc">江浙沪地区企业内训，定制化AI应用课程</div>
+      </div>
+      <div class="service-mini reveal reveal-delay-2">
+        <div class="service-mini-price">¥799</div>
+        <div class="service-mini-name">AI工作流课程</div>
+        <div class="service-mini-desc">系统化AI工作流搭建，提升团队人效</div>
+      </div>
+      <div class="service-mini reveal reveal-delay-3">
+        <div class="service-mini-price">¥149<span style="font-size:0.85rem; color:var(--text-muted);">/年</span></div>
+        <div class="service-mini-name">AI社群会员</div>
+        <div class="service-mini-desc">高质量AI从业者社群，案例共享与资源对接</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section id="contact">
+    <div class="section-label reveal">Get In Touch</div>
+    <h2 class="section-title reveal">联系我们</h2>
+    <p class="section-subtitle reveal">无论您是希望提升品牌AI可见度，还是需要AI培训服务，欢迎与我们取得联系</p>
+    <div class="contact-grid">
+      <div class="contact-info reveal reveal-delay-1">
+        <h3>联系方式</h3>
+        <div class="contact-item">
+          <div class="contact-icon">📞</div>
+          <div class="contact-detail">
+            <label>电话</label>
+            <span class="contact-placeholder">待补充</span>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">💬</div>
+          <div class="contact-detail">
+            <label>微信</label>
+            <span class="contact-placeholder">待补充</span>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">✉️</div>
+          <div class="contact-detail">
+            <label>邮箱</label>
+            <span class="contact-placeholder">待补充</span>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">📍</div>
+          <div class="contact-detail">
+            <label>地址</label>
+            <span>江苏省无锡市</span>
+          </div>
+        </div>
+      </div>
+      <div class="contact-form-wrapper reveal reveal-delay-2">
+        <form onsubmit="event.preventDefault(); alert('感谢您的留言，我们将尽快与您联系！');">
+          <div class="form-group">
+            <label for="name">您的姓名</label>
+            <input type="text" id="name" name="name" placeholder="请输入您的姓名" required>
+          </div>
+          <div class="form-group">
+            <label for="company">公司名称</label>
+            <input type="text" id="company" name="company" placeholder="请输入公司名称">
+          </div>
+          <div class="form-group">
+            <label for="contact">联系方式</label>
+            <input type="text" id="contact" name="contact" placeholder="手机或微信" required>
+          </div>
+          <div class="form-group">
+            <label for="message">需求描述</label>
+            <textarea id="message" name="message" placeholder="请简要描述您的需求，如GEO服务、企业培训等"></textarea>
+          </div>
+          <button type="submit" class="form-btn">提交咨询</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-brand">晨天智策</div>
+    <div class="footer-tagline">AI时代的企业增长战略伙伴</div>
+    <div class="footer-copy">© 2026 晨天智策（无锡）人工智能科技有限公司 · 保留所有权利</div>
+  </footer>
+
+  <script>
+    // Particle System
+    (function() {
+      const canvas = document.getElementById('particleCanvas');
+      const ctx = canvas.getContext('2d');
+      let width, height;
+      let particles = [];
+      const PARTICLE_COUNT = window.innerWidth < 768 ? 40 : 80;
+      const CONNECTION_DIST = 120;
+      const MOUSE_DIST = 150;
+      let mouse = { x: null, y: null };
+
+      function resize() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      }
+
+      class Particle {
+        constructor() {
+          this.x = Math.random() * width;
+          this.y = Math.random() * height;
+          this.vx = (Math.random() - 0.5) * 0.4;
+          this.vy = (Math.random() - 0.5) * 0.4;
+          this.size = Math.random() * 1.5 + 0.5;
+          this.opacity = Math.random() * 0.4 + 0.2;
+        }
+
+        update() {
+          this.x += this.vx;
+          this.y += this.vy;
+
+          if (this.x < 0 || this.x > width) this.vx *= -1;
+          if (this.y < 0 || this.y > height) this.vy *= -1;
+
+          if (mouse.x !== null && mouse.y !== null) {
+            const dx = mouse.x - this.x;
+            const dy = mouse.y - this.y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            if (dist < MOUSE_DIST) {
+              const force = (MOUSE_DIST - dist) / MOUSE_DIST;
+              this.vx -= (dx / dist) * force * 0.02;
+              this.vy -= (dy / dist) * force * 0.02;
+            }
+          }
+        }
+
+        draw() {
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(201, 168, 76, ${this.opacity})`;
+          ctx.fill();
+        }
+      }
+
+      function initParticles() {
+        particles = [];
+        for (let i = 0; i < PARTICLE_COUNT; i++) {
+          particles.push(new Particle());
+        }
+      }
+
+      function drawConnections() {
+        for (let i = 0; i < particles.length; i++) {
+          for (let j = i + 1; j < particles.length; j++) {
+            const dx = particles[i].x - particles[j].x;
+            const dy = particles[i].y - particles[j].y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+
+            if (dist < CONNECTION_DIST) {
+              const opacity = (1 - dist / CONNECTION_DIST) * 0.15;
+              ctx.beginPath();
+              ctx.strokeStyle = `rgba(201, 168, 76, ${opacity})`;
+              ctx.lineWidth = 0.5;
+              ctx.moveTo(particles[i].x, particles[i].y);
+              ctx.lineTo(particles[j].x, particles[j].y);
+              ctx.stroke();
+            }
+          }
+        }
+      }
+
+      let frameCount = 0;
+      function animate() {
+        ctx.clearRect(0, 0, width, height);
+        frameCount++;
+
+        particles.forEach(p => {
+          p.update();
+          p.draw();
+        });
+
+        if (frameCount % 2 === 0) {
+          drawConnections();
+        }
+
+        requestAnimationFrame(animate);
+      }
+
+      window.addEventListener('resize', () => {
+        resize();
+        initParticles();
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+      });
+
+      window.addEventListener('mouseleave', () => {
+        mouse.x = null;
+        mouse.y = null;
+      });
+
+      resize();
+      initParticles();
+      animate();
+    })();
+
+    // Scroll Reveal with IntersectionObserver
+    (function() {
+      const observerOptions = {
+        root: null,
+        rootMargin: '0px',
+        threshold: 0.12
+      };
+
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, observerOptions);
+
+      document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    })();
+
+    // Navbar Scroll Effect
+    (function() {
+      const navbar = document.getElementById('navbar');
+      let ticking = false;
+
+      window.addEventListener('scroll', () => {
+        if (!ticking) {
+          requestAnimationFrame(() => {
+            if (window.scrollY > 60) {
+              navbar.classList.add('scrolled');
+            } else {
+              navbar.classList.remove('scrolled');
+            }
+            ticking = false;
+          });
+          ticking = true;
+        }
+      });
+    })();
+
+    // Mobile Menu Toggle
+    (function() {
+      const btn = document.getElementById('mobileMenuBtn');
+      const nav = document.getElementById('navLinks');
+
+      btn.addEventListener('click', () => {
+        nav.classList.toggle('active');
+      });
+
+      document.querySelectorAll('.nav-links a').forEach(link => {
+        link.addEventListener('click', () => {
+          nav.classList.remove('active');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
